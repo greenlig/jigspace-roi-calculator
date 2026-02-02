@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Training ROI Calculator | JigSpace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        jig: {
+                            purple: '#6366f1',
+                            dark: '#1e1b4b',
+                            light: '#e0e7ff'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .input-focus:focus {
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+        }
+        .result-card {
+            animation: slideUp 0.5s ease-out;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .big-number {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg">
+    <div class="container mx-auto px-4 py-12 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">
+                Training ROI Calculator
+            </h1>
+            <p class="text-xl text-indigo-200 max-w-2xl mx-auto">
+                See what you're losing to slow, ineffective training — and what you could save with 3D visual documentation.
+            </p>
+        </div>
+
+        <!-- Calculator Card -->
+        <div class="bg-white rounded-2xl card-shadow p-8 md:p-10">
+            <form id="calculator-form" class="space-y-8">
+                <!-- Section: Workforce -->
+                <div>
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                        <span class="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center mr-3 text-indigo-600 font-bold text-sm">1</span>
+                        Your Workforce
+                    </h2>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Employees trained annually
+                            </label>
+                            <input type="number" id="employees" value="50" min="1" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg input-focus focus:border-indigo-500 focus:outline-none transition">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Average hourly wage ($)
+                            </label>
+                            <input type="number" id="hourlyWage" value="35" min="1" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg input-focus focus:border-indigo-500 focus:outline-none transition">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section: Current Training -->
+                <div>
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                        <span class="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center mr-3 text-indigo-600 font-bold text-sm">2</span>
+                        Current Training
+                    </h2>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Time to competency (weeks)
+                            </label>
+                            <input type="number" id="timeToCompetency" value="8" min="1" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg input-focus focus:border-indigo-500 focus:outline-none transition">
+                            <p class="text-xs text-gray-500 mt-1">How long until new hires are fully productive?</p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Training hours per employee
+                            </label>
+                            <input type="number" id="trainingHours" value="40" min="1" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg input-focus focus:border-indigo-500 focus:outline-none transition">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section: Travel & Logistics -->
+                <div>
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                        <span class="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center mr-3 text-indigo-600 font-bold text-sm">3</span>
+                        Training Logistics
+                    </h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="flex items-center space-x-3">
+                                <input type="checkbox" id="requiresTravel" class="w-4 h-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500">
+                                <span class="text-sm font-medium text-gray-700">Employees travel for training</span>
+                            </label>
+                            <p class="text-xs text-gray-500 mt-1 ml-7">Check if you fly employees to centralized training facilities</p>
+                        </div>
+                        <div id="travelInputs" class="hidden space-y-6 ml-7">
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        Training events per employee/year
+                                    </label>
+                                    <input type="number" id="trainingEvents" value="2" min="1" 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg input-focus focus:border-indigo-500 focus:outline-none transition">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        Average trip cost ($)
+                                    </label>
+                                    <input type="number" id="tripCost" value="1425" min="0" 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg input-focus focus:border-indigo-500 focus:outline-none transition">
+                                    <p class="text-xs text-gray-500 mt-1">Industry average: $1,425/trip</p>
+                                </div>
+                            </div>
+                            <div class="grid md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        Average trip distance (miles)
+                                    </label>
+                                    <input type="number" id="tripDistance" value="1500" min="0" 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg input-focus focus:border-indigo-500 focus:outline-none transition">
+                                    <p class="text-xs text-gray-500 mt-1">Round-trip miles to training facility</p>
+                                </div>
+                                <div class="bg-gray-50 rounded-lg p-4">
+                                    <div class="text-sm font-medium text-gray-700 mb-1">Environmental Impact</div>
+                                    <div id="co2Impact" class="text-2xl font-bold text-red-600">0 tons CO₂</div>
+                                    <div class="text-xs text-gray-500 mt-1">Annual emissions from training travel</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section: Quality Impact -->
+                <div>
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                        <span class="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center mr-3 text-indigo-600 font-bold text-sm">4</span>
+                        Quality & Turnover
+                    </h2>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Error/rework rate (%)
+                            </label>
+                            <input type="number" id="errorRate" value="5" min="0" max="100" step="0.5"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg input-focus focus:border-indigo-500 focus:outline-none transition">
+                            <p class="text-xs text-gray-500 mt-1">% of work requiring rework or correction</p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                Annual turnover rate (%)
+                            </label>
+                            <input type="number" id="turnoverRate" value="20" min="0" max="100" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg input-focus focus:border-indigo-500 focus:outline-none transition">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calculate Button -->
+                <button type="submit" 
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-4 px-6 rounded-lg transition transform hover:scale-[1.02] active:scale-[0.98]">
+                    Calculate My ROI
+                </button>
+            </form>
+
+            <!-- Results Section (Hidden by default) -->
+            <div id="results" class="hidden mt-10 pt-10 border-t border-gray-200">
+                <div class="text-center mb-8">
+                    <p class="text-gray-600 mb-2">Your potential annual savings</p>
+                    <p class="text-5xl md:text-6xl font-bold big-number" id="totalSavings">$0</p>
+                </div>
+
+                <!-- Breakdown Cards -->
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <div class="result-card bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-xl p-5">
+                        <div class="text-emerald-600 text-sm font-medium mb-1">Time-to-Competency</div>
+                        <div class="text-2xl font-bold text-emerald-700" id="ttcSavings">$0</div>
+                        <div class="text-emerald-600 text-xs mt-1" id="ttcWeeks">0 weeks faster</div>
+                    </div>
+                    <div class="result-card bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-5" style="animation-delay: 0.1s">
+                        <div class="text-blue-600 text-sm font-medium mb-1">Error Reduction</div>
+                        <div class="text-2xl font-bold text-blue-700" id="errorSavings">$0</div>
+                        <div class="text-blue-600 text-xs mt-1">33% fewer errors</div>
+                    </div>
+                    <div class="result-card bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-5" style="animation-delay: 0.2s">
+                        <div class="text-purple-600 text-sm font-medium mb-1">Reduced Turnover</div>
+                        <div class="text-2xl font-bold text-purple-700" id="turnoverSavings">$0</div>
+                        <div class="text-purple-600 text-xs mt-1">15% better retention</div>
+                    </div>
+                    <div id="travelCard" class="hidden result-card bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-5" style="animation-delay: 0.3s">
+                        <div class="text-orange-600 text-sm font-medium mb-1">Travel Elimination</div>
+                        <div class="text-2xl font-bold text-orange-700" id="travelSavings">$0</div>
+                        <div class="text-orange-600 text-xs mt-1">Remote 3D training</div>
+                    </div>
+                </div>
+
+                <!-- Environmental Impact Card (shows when travel is enabled) -->
+                <div id="environmentCard" class="hidden result-card bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-6 mb-8 text-center" style="animation-delay: 0.4s">
+                    <div class="flex items-center justify-center space-x-3 mb-3">
+                        <svg class="w-8 h-8 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM4.332 8.027a6.012 6.012 0 011.912-2.706C6.512 5.73 6.974 6 7.5 6A1.5 1.5 0 019 7.5V8a2 2 0 004 0 2 2 0 011.523-1.943A5.977 5.977 0 0116 10c0 .34-.028.675-.083 1H15a2 2 0 00-2 2v2.197A5.973 5.973 0 0110 16v-2a2 2 0 00-2-2 2 2 0 01-2-2 2 2 0 00-1.668-1.973z" clip-rule="evenodd"/>
+                        </svg>
+                        <div class="text-green-700">
+                            <div class="text-sm font-medium">Environmental Impact Reduction</div>
+                            <div class="text-2xl font-bold" id="co2Saved">0 tons CO₂</div>
+                        </div>
+                    </div>
+                    <div class="text-green-600 text-sm">
+                        Equivalent to <span id="co2Equivalent" class="font-medium">0 cars off the road</span> for a year
+                    </div>
+                </div>
+
+                <!-- ROI Metrics -->
+                <div class="bg-gray-50 rounded-xl p-6 mb-8">
+                    <div class="grid md:grid-cols-3 gap-6 text-center">
+                        <div>
+                            <div class="text-3xl font-bold text-gray-900" id="roiPercent">0%</div>
+                            <div class="text-sm text-gray-600">Return on Investment</div>
+                        </div>
+                        <div>
+                            <div class="text-3xl font-bold text-gray-900" id="paybackMonths">0</div>
+                            <div class="text-sm text-gray-600">Months to Payback</div>
+                        </div>
+                        <div>
+                            <div class="text-3xl font-bold text-gray-900" id="productivityGain">0%</div>
+                            <div class="text-sm text-gray-600">Productivity Gain</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Proof Points -->
+                <div class="bg-indigo-50 rounded-xl p-6 mb-8">
+                    <h3 class="font-semibold text-indigo-900 mb-3">Based on real-world results:</h3>
+                    <ul class="space-y-2 text-sm text-indigo-800">
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-indigo-600 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            <span><strong>Boeing:</strong> 75% reduction in training time, 33% improvement in accuracy with 3D training</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-indigo-600 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            <span><strong>Lockheed Martin:</strong> 35-99% ROI using 3D training platform</span>
+                        </li>
+                        <li class="flex items-start">
+                            <svg class="w-5 h-5 text-indigo-600 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                            <span><strong>University of Maryland:</strong> 90% retention with 3D visuals vs 79% traditional methods</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- CTA -->
+                <div class="text-center">
+                    <a href="https://jig.space" target="_blank"
+                        class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-4 px-8 rounded-lg transition transform hover:scale-[1.02]">
+                        See How JigSpace Delivers These Results →
+                    </a>
+                    <p class="text-gray-500 text-sm mt-4">No commitment. See 3D training in action.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-8 text-indigo-200 text-sm">
+            <p>Calculations use conservative industry benchmarks from ATD 2024, University of Maryland 3D learning study, and aerospace case studies.</p>
+            <p class="mt-2">Built by <a href="https://jig.space" class="underline hover:text-white">JigSpace</a> — 3D communication for the next dimension.</p>
+        </div>
+    </div>
+
+    <script>
+        // Calculator Logic
+        const form = document.getElementById('calculator-form');
+        const resultsSection = document.getElementById('results');
+        const requiresTravelCheckbox = document.getElementById('requiresTravel');
+        const travelInputs = document.getElementById('travelInputs');
+        const travelCard = document.getElementById('travelCard');
+        const environmentCard = document.getElementById('environmentCard');
+
+        // Toggle travel inputs
+        requiresTravelCheckbox.addEventListener('change', () => {
+            if (requiresTravelCheckbox.checked) {
+                travelInputs.classList.remove('hidden');
+                updateCO2Display(); // Calculate initial CO2 impact
+            } else {
+                travelInputs.classList.add('hidden');
+            }
+            // Recalculate if results are visible
+            if (!resultsSection.classList.contains('hidden')) {
+                calculate();
+            }
+        });
+
+        // Improvement factors (research-backed)
+        const FACTORS = {
+            ttcReduction: 0.50,      // 50% reduction in time-to-competency (conservative vs Boeing's 75%)
+            errorReduction: 0.33,    // 33% error reduction (Boeing benchmark)
+            turnoverImprovement: 0.15, // 15% better retention
+            costPerTrainingHour: 72,   // ATD 2024 benchmark ($1,254 ÷ 17.4 hours)
+            costToReplaceEmployee: 0.5, // 50% of annual salary to replace
+            co2PerMile: 0.4 / 2.205,   // kg CO₂ per passenger mile (EPA data, converted to pounds)
+            avgCarCo2PerYear: 8887     // lbs CO₂ per average car per year (EPA)
+        };
+
+        function formatCurrency(num) {
+            return new Intl.NumberFormat('en-US', { 
+                style: 'currency', 
+                currency: 'USD',
+                maximumFractionDigits: 0 
+            }).format(num);
+        }
+
+        function calculateCO2Impact() {
+            const employees = parseFloat(document.getElementById('employees').value) || 0;
+            const trainingEvents = parseFloat(document.getElementById('trainingEvents').value) || 0;
+            const tripDistance = parseFloat(document.getElementById('tripDistance').value) || 0;
+            
+            // Calculate annual CO2 emissions in pounds
+            const annualCO2Lbs = employees * trainingEvents * tripDistance * FACTORS.co2PerMile;
+            const annualCO2Tons = annualCO2Lbs / 2000; // Convert to tons
+            
+            // Update the CO2 impact display
+            const co2Display = document.getElementById('co2Impact');
+            if (annualCO2Tons >= 1) {
+                co2Display.textContent = `${annualCO2Tons.toFixed(1)} tons CO₂`;
+            } else {
+                co2Display.textContent = `${annualCO2Lbs.toFixed(0)} lbs CO₂`;
+            }
+            
+            return { lbs: annualCO2Lbs, tons: annualCO2Tons };
+        }
+
+        function calculate() {
+            // Get inputs
+            const employees = parseFloat(document.getElementById('employees').value) || 0;
+            const hourlyWage = parseFloat(document.getElementById('hourlyWage').value) || 0;
+            const timeToCompetency = parseFloat(document.getElementById('timeToCompetency').value) || 0;
+            const trainingHours = parseFloat(document.getElementById('trainingHours').value) || 0;
+            const errorRate = parseFloat(document.getElementById('errorRate').value) / 100 || 0;
+            const turnoverRate = parseFloat(document.getElementById('turnoverRate').value) / 100 || 0;
+            
+            // Travel inputs
+            const requiresTravel = requiresTravelCheckbox.checked;
+            const trainingEvents = parseFloat(document.getElementById('trainingEvents').value) || 0;
+            const tripCost = parseFloat(document.getElementById('tripCost').value) || 0;
+            const tripDistance = parseFloat(document.getElementById('tripDistance').value) || 0;
+
+            // Calculate annual salary and work hours
+            const annualSalary = hourlyWage * 2080; // 40hrs * 52 weeks
+            const weeklyHours = 40;
+
+            // 1. Time-to-Competency Savings
+            // During ramp-up, employees are ~50% productive. Reducing TTC means faster full productivity.
+            const weeksReduced = timeToCompetency * FACTORS.ttcReduction;
+            const productivityLossPerWeek = hourlyWage * weeklyHours * 0.5; // 50% productivity loss during training
+            const ttcSavings = employees * weeksReduced * productivityLossPerWeek;
+
+            // 2. Error Reduction Savings
+            // Errors cost rework time + materials. Estimate rework = error rate * productive hours * loaded cost
+            const productiveHoursPerEmployee = 2080 - trainingHours;
+            const reworkCostBefore = employees * productiveHoursPerEmployee * errorRate * hourlyWage * 1.5; // 1.5x for loaded cost
+            const errorSavings = reworkCostBefore * FACTORS.errorReduction;
+
+            // 3. Turnover Reduction Savings
+            // Cost to replace = ~50% of annual salary. Better training improves retention.
+            const employeesLeavingBefore = employees * turnoverRate;
+            const replacementCost = annualSalary * FACTORS.costToReplaceEmployee;
+            const employeesRetained = employeesLeavingBefore * FACTORS.turnoverImprovement;
+            const turnoverSavings = employeesRetained * replacementCost;
+
+            // 4. Travel Cost Elimination (if applicable)
+            let travelSavings = 0;
+            let co2Saved = 0;
+            if (requiresTravel) {
+                // Assume 80% of travel can be eliminated with remote 3D training
+                travelSavings = employees * trainingEvents * tripCost * 0.80;
+                
+                // Calculate CO2 emissions saved (80% reduction)
+                const annualCO2Lbs = employees * trainingEvents * tripDistance * FACTORS.co2PerMile;
+                co2Saved = (annualCO2Lbs * 0.80) / 2000; // Convert to tons and apply 80% reduction
+                
+                travelCard.classList.remove('hidden');
+                environmentCard.classList.remove('hidden');
+            } else {
+                travelCard.classList.add('hidden');
+                environmentCard.classList.add('hidden');
+            }
+
+            // Total Savings
+            const totalSavings = ttcSavings + errorSavings + turnoverSavings + travelSavings;
+
+            // ROI Calculation (assume JigSpace cost ~$500/user/year for enterprise)
+            const estimatedCost = employees * 500;
+            const roi = ((totalSavings - estimatedCost) / estimatedCost) * 100;
+            const paybackMonths = Math.max(1, Math.round((estimatedCost / totalSavings) * 12));
+
+            // Productivity Gain
+            const productivityGain = Math.round(FACTORS.ttcReduction * 100);
+
+            // Update UI
+            document.getElementById('totalSavings').textContent = formatCurrency(totalSavings);
+            document.getElementById('ttcSavings').textContent = formatCurrency(ttcSavings);
+            document.getElementById('ttcWeeks').textContent = `${weeksReduced.toFixed(1)} weeks faster`;
+            document.getElementById('errorSavings').textContent = formatCurrency(errorSavings);
+            document.getElementById('turnoverSavings').textContent = formatCurrency(turnoverSavings);
+            
+            if (requiresTravel) {
+                document.getElementById('travelSavings').textContent = formatCurrency(travelSavings);
+                
+                // Update CO2 savings display
+                document.getElementById('co2Saved').textContent = `${co2Saved.toFixed(1)} tons CO₂`;
+                
+                // Calculate equivalent cars (average car = 4.4 tons CO₂/year)
+                const carsEquivalent = Math.round(co2Saved / 4.4);
+                document.getElementById('co2Equivalent').textContent = 
+                    carsEquivalent === 1 ? '1 car off the road' : `${carsEquivalent} cars off the road`;
+            }
+            
+            document.getElementById('roiPercent').textContent = `${Math.round(roi)}%`;
+            document.getElementById('paybackMonths').textContent = paybackMonths < 12 ? `${paybackMonths} mo` : `${Math.round(paybackMonths/12)} yr`;
+            document.getElementById('productivityGain').textContent = `${productivityGain}%`;
+
+            // Show results
+            resultsSection.classList.remove('hidden');
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            calculate();
+        });
+
+        // Update CO2 impact when travel inputs change
+        function updateCO2Display() {
+            if (requiresTravelCheckbox.checked) {
+                calculateCO2Impact();
+            }
+        }
+        
+        // Add event listeners for CO2 calculation
+        document.getElementById('employees').addEventListener('input', updateCO2Display);
+        document.getElementById('trainingEvents').addEventListener('input', updateCO2Display);
+        document.getElementById('tripDistance').addEventListener('input', updateCO2Display);
+
+        // Auto-calculate on input change (debounced)
+        let timeout;
+        form.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', () => {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => {
+                    if (!resultsSection.classList.contains('hidden')) {
+                        calculate();
+                    }
+                    // Update CO2 display for travel section
+                    if (requiresTravelCheckbox.checked && travelInputs && !travelInputs.classList.contains('hidden')) {
+                        updateCO2Display();
+                    }
+                }, 300);
+            });
+        });
+    </script>
+</body>
+</html>
